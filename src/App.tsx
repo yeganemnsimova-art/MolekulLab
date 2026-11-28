@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FormulaAnalyzerPage } from './components/FormulaAnalyzerPage';
 import { FormulaBuilderGame } from './components/FormulaBuilderGame';
 import { HomePage } from './components/HomePage';
@@ -12,6 +12,14 @@ import {
   loadProgress,
   saveProgress,
 } from './utils/storage';
+import {
+  supabase,
+  signInWithGoogle,
+  signOutUser,
+  fetchProgressFromCloud,
+  saveProgressToCloud,
+} from './utils/supabaseClient';
+import { User } from '@supabase/supabase-js';
 
 export default function App() {
   const [activePage, setActivePage] = useState<NavPage>(NavPage.Home);
@@ -19,16 +27,58 @@ export default function App() {
   const [selectedLevel, setSelectedLevel] = useState<DifficultyLevel>(
     () => loadProgress().currentLevel
   );
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+  // Supabase Auth dinləyicisi və Sessiyanın bərpası
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      const user = session?.user ?? null;
+      setCurrentUser(user);
+      if (user) {
+        syncUserProgress(user);
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      const user = session?.user ?? null;
+      setCurrentUser(user);
+      if (user) {
+        syncUserProgress(user);
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  // İstifadəçi daxil olduqda lokal və bulud məlumatlarını sinxronlaşdırır
+  const syncUserProgress = async (user: User) => {
+    const cloudProgress = await fetchProgressFromCloud(user.id);
+    if (cloudProgress) {
+      saveProgress(cloudProgress);
+      setProgress(cloudProgress);
+      setSelectedLevel(cloudProgress.currentLevel);
+    } else {
+      const local = loadProgress();
+      await saveProgressToCloud(user, local);
+    }
+  };
 
   const updateProgress = useCallback(
     (updater: (prev: StudentProgress) => StudentProgress) => {
       setProgress((prev) => {
         const next = updater(prev);
         saveProgress(next);
+        if (currentUser) {
+          saveProgressToCloud(currentUser, next);
+        }
         return next;
       });
     },
-    []
+    [currentUser]
   );
 
   const handleNavigate = (page: NavPage) => {
@@ -142,21 +192,33 @@ export default function App() {
 
       saveProgress(finalState);
       setProgress(finalState);
+      if (currentUser) {
+        saveProgressToCloud(currentUser, finalState);
+      }
 
       return newlyUnlocked;
     },
-    []
+    [currentUser]
   );
 
   const handleResetProgress = () => {
     const fresh = clearProgress();
     setProgress(fresh);
     setSelectedLevel(fresh.currentLevel);
+    if (currentUser) {
+      saveProgressToCloud(currentUser, fresh);
+    }
   };
 
   return (
     <div className="lab-canvas min-h-screen flex flex-col text-slate-100">
-      <Navbar activePage={activePage} onNavigate={handleNavigate} />
+      <Navbar
+        activePage={activePage}
+        onNavigate={handleNavigate}
+        user={currentUser}
+        onSignIn={signInWithGoogle}
+        onSignOut={signOutUser}
+      />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 sm:px-6 sm:pt-8">
         {activePage === NavPage.Home && (
