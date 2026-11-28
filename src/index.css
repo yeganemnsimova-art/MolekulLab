@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: "Bricolage Grotesque", "Manrope", system-ui, sans-serif;
+    --font-sans: "Manrope", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Atmospheric dark navy & deep purple laboratory backdrop */
+.lab-canvas {
+  background-color: #070b19;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 15% 10%, rgba(109, 40, 217, 0.22), transparent 65%),
+    radial-gradient(ellipse 70% 50% at 85% 18%, rgba(34, 211, 238, 0.14), transparent 60%),
+    radial-gradient(ellipse 65% 50% at 50% 92%, rgba(45, 212, 191, 0.1), transparent 65%);
+}
+
+/* Glassmorphism surface */
+.glass-panel {
+  background: rgba(15, 22, 46, 0.62);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 20px 50px -24px rgba(3, 6, 20, 0.85);
+}
+
+.glass-panel-elevated {
+  background: rgba(19, 27, 56, 0.75);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 24px 64px -20px rgba(3, 6, 20, 0.9);
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+
+@keyframes orbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 7s ease-in-out infinite;
+}
+
+.animate-orbit-slow {
+  animation: orbitSpin 28s linear infinite;
+  transform-origin: center;
+}
+
+.animate-orbit-reverse {
+  animation: orbitSpin 36s linear infinite reverse;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-orbit-slow,
+  .animate-orbit-reverse {
+    animation: none !important;
+  }
+}

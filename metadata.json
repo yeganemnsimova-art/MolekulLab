@@ -1,0 +1,6 @@
+{
+  "name": "MolekulLab — Formulanı qur!",
+  "description": "Orta və yuxarı sinif şagirdləri üçün kimyəvi formulaları, valentliyi və nisbi molekul kütləsini öyrədən interaktiv Azərbaycan dilli təhsil platforması.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
